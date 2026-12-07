@@ -665,7 +665,7 @@ function drawSineWave(canvas) {
 // Example HTML to try in a separate page:
 // <button id="countButton">Click me</button>
 // <output id="countOutput"></output>
-// <script src="mn.js"></script>
+// <script src="learnjs.js"></script>
 // <script>
 //   attachClickCounter(
 //     document.querySelector("#countButton"),
@@ -803,7 +803,7 @@ function runExamplesTests() {
 async function runCourseExamples() {
   await showAsyncExamples();
   runExamplesTests();
-  console.log("Explore a section by changing its inputs and rerunning mn.js.");
+  console.log("Explore a section by changing its inputs and rerunning learnjs.js.");
 }
 
 // Run the async lesson when used directly in Node or loaded as a browser script.
@@ -820,3 +820,811 @@ if (typeof module !== "undefined" && typeof process !== "undefined") {
 } else if (typeof document !== "undefined") {
   runCourseExamples().catch((error) => console.error(error));
 }
+
+// ---------------------------------------------------------------------------
+// 26. BIND, CALL, AND APPLY
+// ---------------------------------------------------------------------------
+
+function introduce(role, location) {
+  return `${this.name} works as ${role} in ${location}.`;
+}
+
+const developer = { name: "Alex" };
+console.log(introduce.call(developer, "developer", "London"));
+console.log(introduce.apply(developer, ["teacher", "Paris"]));
+const boundIntroduce = introduce.bind(developer, "engineer");
+console.log(boundIntroduce("Berlin"));
+
+// ---------------------------------------------------------------------------
+// 27. THIS AND ARROW FUNCTION BEHAVIOR
+// ---------------------------------------------------------------------------
+
+const stopwatch = {
+  seconds: 0,
+  start() {
+    this.seconds = 0;
+  },
+  tick() {
+    this.seconds += 1;
+  },
+};
+
+const timerArrow = () => stopwatch.seconds;
+stopwatch.start();
+stopwatch.tick();
+console.log("Arrow reads stopwatch seconds:", timerArrow());
+
+// ---------------------------------------------------------------------------
+// 28. OBJECT PROPERTY DESCRIPTORS
+// ---------------------------------------------------------------------------
+
+const config = { retries: 3 };
+Object.defineProperty(config, "retries", {
+  writable: false,
+  enumerable: true,
+  configurable: false,
+});
+console.log("Config descriptor:", Object.getOwnPropertyDescriptor(config, "retries"));
+
+// ---------------------------------------------------------------------------
+// 29. SEALED AND FROZEN OBJECTS
+// ---------------------------------------------------------------------------
+
+const settings = { theme: "light" };
+Object.preventExtensions(settings);
+Object.seal(settings);
+const frozenSettings = Object.freeze({ language: "en" });
+console.log("Sealed:", Object.isSealed(settings), "Frozen:", Object.isFrozen(frozenSettings));
+
+// ---------------------------------------------------------------------------
+// 30. PROTOTYPES AND OBJECT CREATION
+// ---------------------------------------------------------------------------
+
+const baseAccount = {
+  label() {
+    return `${this.name} (${this.type})`;
+  },
+};
+const savingsAccount = Object.create(baseAccount);
+savingsAccount.name = "Primary";
+savingsAccount.type = "Savings";
+console.log("Prototype label:", savingsAccount.label());
+
+// ---------------------------------------------------------------------------
+// 31. SYMBOLS AND WELL-KNOWN SYMBOLS
+// ---------------------------------------------------------------------------
+
+const roleSymbol = Symbol("role");
+const employee = { [roleSymbol]: "developer" };
+console.log("Symbol key:", employee[roleSymbol]);
+
+const collection = {
+  values: [10, 20],
+  [Symbol.iterator]() {
+    return this.values[Symbol.iterator]();
+  },
+};
+console.log("Iterable object:", [...collection]);
+
+// ---------------------------------------------------------------------------
+// 32. REGULAR EXPRESSIONS
+// ---------------------------------------------------------------------------
+
+function extractWords(input) {
+  return input.match(/\b[a-z]+\b/gi) ?? [];
+}
+
+const phonePattern = /^\d{3}-\d{3}-\d{4}$/;
+console.log("Words:", extractWords("JavaScript 2026: fast and flexible"));
+console.log("Valid phone:", phonePattern.test("123-456-7890"));
+
+// ---------------------------------------------------------------------------
+// 33. STRING ENCODING AND BASE64 BASICS
+// ---------------------------------------------------------------------------
+
+const originalText = "Hello, learner!";
+const encodedText = Buffer.from(originalText, "utf8").toString("base64");
+const decodedText = Buffer.from(encodedText, "base64").toString("utf8");
+console.log("Encoded:", encodedText, "Decoded:", decodedText);
+
+// ---------------------------------------------------------------------------
+// 34. JSON DEEP COPY AND DATES
+// ---------------------------------------------------------------------------
+
+const originalObject = { id: 1, tags: ["js", "web"] };
+const jsonCopy = JSON.parse(JSON.stringify(originalObject));
+jsonCopy.tags.push("node");
+const learningDate = new Date("2026-01-15T09:30:00Z");
+console.log("Original tags:", originalObject.tags, "Copy tags:", jsonCopy.tags);
+console.log("Local date:", learningDate.toLocaleDateString());
+
+// ---------------------------------------------------------------------------
+// 35. DESTRUCTURING DEFAULTS AND RENAMING
+// ---------------------------------------------------------------------------
+
+const apiResponse = { status: 200 };
+const { status: httpStatus, payload = [] } = apiResponse;
+function formatResult({ title = "Untitled", count = 0 } = {}) {
+  return `${title}: ${count}`;
+}
+console.log(httpStatus, payload, formatResult({ title: "Tasks", count: 4 }));
+
+// ---------------------------------------------------------------------------
+// 36. ARRAY FLAT, FLATMAP, AND FROM
+// ---------------------------------------------------------------------------
+
+const nestedNumbers = [1, [2, 3], [4, [5]]];
+console.log("Flattened once:", nestedNumbers.flat());
+console.log("Flat mapped:", [1, 2, 3].flatMap((value) => [value, value * 10]));
+console.log("From range:", Array.from({ length: 5 }, (_, index) => index + 1));
+
+// ---------------------------------------------------------------------------
+// 37. ARRAY EVERY, SOME, AND FILL
+// ---------------------------------------------------------------------------
+
+const scores = [82, 91, 76, 88];
+console.log("All passing:", scores.every((score) => score >= 70));
+console.log("Any perfect:", scores.some((score) => score === 100));
+const emptySlots = new Array(4).fill(0);
+console.log("Filled:", emptySlots);
+
+// ---------------------------------------------------------------------------
+// 38. SET OPERATIONS
+// ---------------------------------------------------------------------------
+
+function setUnion(left, right) {
+  return new Set([...left, ...right]);
+}
+function setIntersection(left, right) {
+  return new Set([...left].filter((value) => right.has(value)));
+}
+
+const frontend = new Set(["HTML", "CSS", "JavaScript"]);
+const programming = new Set(["JavaScript", "Python", "C++"]);
+console.log("Union:", [...setUnion(frontend, programming)]);
+console.log("Intersection:", [...setIntersection(frontend, programming)]);
+
+// ---------------------------------------------------------------------------
+// 39. WEAKMAP AND WEAKSET
+// ---------------------------------------------------------------------------
+
+const privateData = new WeakMap();
+const weakKey = {};
+privateData.set(weakKey, { attempts: 2 });
+console.log("WeakMap value:", privateData.get(weakKey));
+
+const seenObjects = new WeakSet();
+seenObjects.add(weakKey);
+console.log("Seen object:", seenObjects.has(weakKey));
+
+// ---------------------------------------------------------------------------
+// 40. CUSTOM ITERABLE DATA
+// ---------------------------------------------------------------------------
+
+class Counter {
+  constructor(start, end) {
+    this.start = start;
+    this.end = end;
+  }
+  *[Symbol.iterator]() {
+    for (let value = this.start; value <= this.end; value += 1) yield value;
+  }
+}
+console.log("Custom iterable:", [...new Counter(1, 4)]);
+
+// ---------------------------------------------------------------------------
+// 41. PROMISE STATES AND ERROR HANDLING
+// ---------------------------------------------------------------------------
+
+const resolvedPromise = Promise.resolve(42);
+resolvedPromise
+  .then((value) => value * 2)
+  .catch((error) => console.error(error))
+  .finally(() => console.log("Promise chain complete."));
+
+// ---------------------------------------------------------------------------
+// 42. PROMISE.ALLSETTLED AND RACE
+// ---------------------------------------------------------------------------
+
+async function demonstratePromiseHelpers() {
+  const [first, second] = await Promise.all([
+    Promise.resolve("A"),
+    new Promise((resolve) => setTimeout(() => resolve("B"), 5)),
+  ]);
+  console.log("Promise.all:", first, second);
+  console.log("All settled:", await Promise.allSettled([
+    Promise.resolve("ok"),
+    Promise.reject(new Error("example failure")),
+  ]));
+}
+demonstratePromiseHelpers().catch(console.error);
+
+// ---------------------------------------------------------------------------
+// 43. ASYNC ITERATION
+// ---------------------------------------------------------------------------
+
+async function* asyncRange(start, end) {
+  for (let value = start; value <= end; value += 1) {
+    await wait(1);
+    yield value;
+  }
+}
+
+async function readAsyncRange() {
+  const values = [];
+  for await (const value of asyncRange(1, 3)) values.push(value);
+  console.log("Async range:", values);
+}
+readAsyncRange().catch(console.error);
+
+// ---------------------------------------------------------------------------
+// 44. ABORT CONTROLLERS
+// ---------------------------------------------------------------------------
+
+function abortableTimer(milliseconds, signal) {
+  return new Promise((resolve, reject) => {
+    if (signal.aborted) {
+      reject(new Error("Operation was cancelled."));
+      return;
+    }
+    const timeoutId = setTimeout(resolve, milliseconds);
+    signal.addEventListener("abort", () => {
+      clearTimeout(timeoutId);
+      reject(new Error("Operation was cancelled."));
+    }, { once: true });
+  });
+}
+
+const abortController = new AbortController();
+abortableTimer(10, abortController.signal)
+  .then(() => console.log("Timer finished"))
+  .catch((error) => console.log(error.message));
+
+// ---------------------------------------------------------------------------
+// 45. EVENT TARGETS
+// ---------------------------------------------------------------------------
+
+class LessonEvents extends EventTarget {}
+const lessonEvents = new LessonEvents();
+lessonEvents.addEventListener("progress", (event) => {
+  console.log("Progress:", event.detail.completed);
+});
+lessonEvents.dispatchEvent(new CustomEvent("progress", { detail: { completed: 45 } }));
+
+// ---------------------------------------------------------------------------
+// 46. DEBOUNCING
+// ---------------------------------------------------------------------------
+
+function debounce(callback, delay) {
+  let timeoutId;
+  return (...args) => {
+    clearTimeout(timeoutId);
+    timeoutId = setTimeout(() => callback(...args), delay);
+  };
+}
+const saveSearch = debounce((query) => console.log("Search:", query), 100);
+saveSearch("java");
+saveSearch("javascript");
+
+// ---------------------------------------------------------------------------
+// 47. THROTTLING
+// ---------------------------------------------------------------------------
+
+function throttle(callback, interval) {
+  let lastRun = 0;
+  return (...args) => {
+    const now = Date.now();
+    if (now - lastRun >= interval) {
+      lastRun = now;
+      callback(...args);
+    }
+  };
+}
+const reportScroll = throttle((position) => console.log("Position:", position), 100);
+reportScroll(120);
+
+// ---------------------------------------------------------------------------
+// 48. CURRYING
+// ---------------------------------------------------------------------------
+
+const curryAdd = (a) => (b) => (c) => a + b + c;
+console.log("Curried sum:", curryAdd(2)(3)(5));
+
+// ---------------------------------------------------------------------------
+// 49. MEMOIZATION
+// ---------------------------------------------------------------------------
+
+function memoize(fn) {
+  const cache = new Map();
+  return (...args) => {
+    const key = JSON.stringify(args);
+    if (!cache.has(key)) cache.set(key, fn(...args));
+    return cache.get(key);
+  };
+}
+const cachedSquare = memoize((value) => value * value);
+console.log("Memoized:", cachedSquare(7), cachedSquare(7));
+
+// ---------------------------------------------------------------------------
+// 50. PARTIAL APPLICATION
+// ---------------------------------------------------------------------------
+
+function partial(fn, ...fixedArguments) {
+  return (...remainingArguments) =>
+    fn(...fixedArguments, ...remainingArguments);
+}
+const multiplyByTen = partial(multiply, 10);
+console.log("Partial result:", multiplyByTen(8));
+
+// ---------------------------------------------------------------------------
+// 51. STACK IMPLEMENTATION
+// ---------------------------------------------------------------------------
+
+class Stack {
+  #items = [];
+  push(value) {
+    this.#items.push(value);
+  }
+  pop() {
+    return this.#items.pop();
+  }
+  peek() {
+    return this.#items.at(-1);
+  }
+  get size() {
+    return this.#items.length;
+  }
+}
+const stack = new Stack();
+stack.push("lesson");
+stack.push("stack");
+console.log("Stack top:", stack.peek(), "Size:", stack.size);
+
+// ---------------------------------------------------------------------------
+// 52. QUEUE IMPLEMENTATION
+// ---------------------------------------------------------------------------
+
+class Queue {
+  #items = [];
+  enqueue(value) {
+    this.#items.push(value);
+  }
+  dequeue() {
+    return this.#items.shift();
+  }
+  get size() {
+    return this.#items.length;
+  }
+}
+const queue = new Queue();
+queue.enqueue("first");
+queue.enqueue("second");
+console.log("Dequeued:", queue.dequeue(), "Remaining:", queue.size);
+
+// ---------------------------------------------------------------------------
+// 53. LINKED LIST BASICS
+// ---------------------------------------------------------------------------
+
+class ListNode {
+  constructor(value, next = null) {
+    this.value = value;
+    this.next = next;
+  }
+}
+const linkedList = new ListNode(10, new ListNode(20, new ListNode(30)));
+const linkedValues = [];
+for (let node = linkedList; node; node = node.next) linkedValues.push(node.value);
+console.log("Linked values:", linkedValues);
+
+// ---------------------------------------------------------------------------
+// 54. BINARY SEARCH TREE
+// ---------------------------------------------------------------------------
+
+class TreeNode {
+  constructor(value) {
+    this.value = value;
+    this.left = null;
+    this.right = null;
+  }
+}
+function insertTree(root, value) {
+  if (value < root.value) {
+    if (!root.left) root.left = new TreeNode(value);
+    else insertTree(root.left, value);
+  } else if (value > root.value) {
+    if (!root.right) root.right = new TreeNode(value);
+    else insertTree(root.right, value);
+  }
+  return root;
+}
+const tree = insertTree(new TreeNode(10), 5);
+insertTree(tree, 15);
+console.log("Tree:", tree.value, tree.left.value, tree.right.value);
+
+// ---------------------------------------------------------------------------
+// 55. HASH MAP CONCEPT
+// ---------------------------------------------------------------------------
+
+function simpleHash(key, bucketCount) {
+  let hash = 0;
+  for (const character of key) hash = (hash * 31 + character.charCodeAt(0)) >>> 0;
+  return hash % bucketCount;
+}
+console.log("Simple hash bucket:", simpleHash("javascript", 10));
+
+// ---------------------------------------------------------------------------
+// 56. DEPTH-FIRST AND BREADTH-FIRST TRAVERSAL
+// ---------------------------------------------------------------------------
+
+function depthFirst(node) {
+  if (!node) return;
+  console.log("DF:", node.value);
+  depthFirst(node.left);
+  depthFirst(node.right);
+}
+function breadthFirst(root) {
+  const queue = [root];
+  const values = [];
+  while (queue.length) {
+    const node = queue.shift();
+    values.push(node.value);
+    if (node.left) queue.push(node.left);
+    if (node.right) queue.push(node.right);
+  }
+  return values;
+}
+depthFirst(tree);
+console.log("BF:", breadthFirst(tree));
+
+// ---------------------------------------------------------------------------
+// 57. SHALLOW VS DEEP CLONING
+// ---------------------------------------------------------------------------
+
+const source = { nested: { count: 1 } };
+const shallowCopy = { ...source };
+const deepCopy = structuredClone(source);
+shallowCopy.nested.count = 2;
+console.log("Structured clone:", deepCopy.nested.count);
+
+// ---------------------------------------------------------------------------
+// 58. PROXY BASICS
+// ---------------------------------------------------------------------------
+
+const guardedUser = new Proxy({ name: "Alex" }, {
+  get(target, property) {
+    if (property in target) return Reflect.get(target, property);
+    throw new ReferenceError(`Unknown property: ${String(property)}`);
+  },
+});
+console.log("Proxied name:", guardedUser.name);
+
+// ---------------------------------------------------------------------------
+// 59. REFLECT API
+// ---------------------------------------------------------------------------
+
+const targetObject = { x: 10 };
+console.log("Has x:", Reflect.has(targetObject, "x"));
+Reflect.set(targetObject, "y", 20);
+console.log("Reflected object:", Reflect.ownKeys(targetObject));
+
+// ---------------------------------------------------------------------------
+// 60. MODULE PATTERN
+// ---------------------------------------------------------------------------
+
+const calculatorModule = (() => {
+  let history = [];
+  function add(a, b) {
+    const result = a + b;
+    history.push(`${a} + ${b} = ${result}`);
+    return result;
+  }
+  return { add, getHistory: () => [...history] };
+})();
+console.log("Module sum:", calculatorModule.add(3, 4));
+
+// ---------------------------------------------------------------------------
+// 61. NULLISH COALESCING AND OPTIONAL CHAINING
+// ---------------------------------------------------------------------------
+
+const possibleUser = null;
+const displayName = possibleUser?.profile?.displayName ?? "Guest";
+const port = 0 ?? 3000; // 0 is not nullish
+console.log("Display name:", displayName, "Port:", port);
+
+// ---------------------------------------------------------------------------
+// 62. ERROR CAUSES
+// ---------------------------------------------------------------------------
+
+function loadConfig(rawJson) {
+  try {
+    return JSON.parse(rawJson);
+  } catch (error) {
+    throw new Error("Configuration could not be loaded.", { cause: error });
+  }
+}
+try {
+  loadConfig("{bad");
+} catch (error) {
+  console.log(error.message, "Cause:", error.cause.message);
+}
+
+// ---------------------------------------------------------------------------
+// 63. CUSTOM ERRORS
+// ---------------------------------------------------------------------------
+
+class ValidationError extends Error {
+  constructor(message, field) {
+    super(message);
+    this.name = "ValidationError";
+    this.field = field;
+  }
+}
+try {
+  throw new ValidationError("Age is required.", "age");
+} catch (error) {
+  console.log(error.name, error.field, error.message);
+}
+
+// ---------------------------------------------------------------------------
+// 64. DEPENDENCY INJECTION
+// ---------------------------------------------------------------------------
+
+class Greeter {
+  constructor(formatter) {
+    this.formatter = formatter;
+  }
+  greet(name) {
+    return this.formatter(name);
+  }
+}
+const politeGreeter = new Greeter((name) => `Hello, ${name}!`);
+console.log(politeGreeter.greet("Alex"));
+
+// ---------------------------------------------------------------------------
+// 65. OBSERVER PATTERN
+// ---------------------------------------------------------------------------
+
+class Subject {
+  #observers = new Set();
+  subscribe(observer) {
+    this.#observers.add(observer);
+  }
+  notify(value) {
+    for (const observer of this.#observers) observer(value);
+  }
+}
+const subject = new Subject();
+subject.subscribe((value) => console.log("Observer received:", value));
+subject.notify("lesson complete");
+
+// ---------------------------------------------------------------------------
+// 66. SINGLETON PATTERN
+// ---------------------------------------------------------------------------
+
+class Logger {
+  static #instance;
+  constructor() {
+    if (Logger.#instance) return Logger.#instance;
+    Logger.#instance = this;
+  }
+  log(message) {
+    console.log("[Log]", message);
+  }
+}
+const firstLogger = new Logger();
+const secondLogger = new Logger();
+console.log("Same logger:", firstLogger === secondLogger);
+
+// ---------------------------------------------------------------------------
+// 67. FACTORY FUNCTION
+// ---------------------------------------------------------------------------
+
+function createPet(name, species) {
+  return {
+    name,
+    species,
+    speak() {
+      return `${name} the ${species} says hello`;
+    },
+  };
+}
+console.log(createPet("Milo", "cat").speak());
+
+// ---------------------------------------------------------------------------
+// 68. BROWSER FETCH WITH TIMEOUT
+// ---------------------------------------------------------------------------
+
+async function fetchWithTimeout(url, milliseconds = 5000) {
+  if (typeof fetch !== "function") throw new Error("fetch is unavailable.");
+  const controller = new AbortController();
+  const timeoutId = setTimeout(() => controller.abort(), milliseconds);
+  try {
+    return await fetch(url, { signal: controller.signal });
+  } finally {
+    clearTimeout(timeoutId);
+  }
+}
+console.log("Fetch-with-timeout helper is ready.");
+
+// ---------------------------------------------------------------------------
+// 69. URL AND URLSEARCHPARAMS
+// ---------------------------------------------------------------------------
+
+const lessonUrl = new URL("https://example.com/learn");
+lessonUrl.searchParams.set("topic", "javascript");
+lessonUrl.searchParams.set("page", "2");
+console.log("Built URL:", lessonUrl.href);
+console.log("Topic:", lessonUrl.searchParams.get("topic"));
+
+// ---------------------------------------------------------------------------
+// 70. LOCAL STORAGE WRAPPER
+// ---------------------------------------------------------------------------
+
+function createBrowserStore(storage) {
+  return {
+    set(key, value) {
+      storage.setItem(key, JSON.stringify(value));
+    },
+    get(key, fallback = null) {
+      const value = storage.getItem(key);
+      return value === null ? fallback : JSON.parse(value);
+    },
+  };
+}
+console.log("Browser store helper is ready.");
+
+// ---------------------------------------------------------------------------
+// 71. DOM CREATION SAFELY
+// ---------------------------------------------------------------------------
+
+function createTaskElement(taskText) {
+  const item = document.createElement("li");
+  item.textContent = taskText;
+  item.dataset.done = "false";
+  return item;
+}
+console.log("Safe DOM helper is ready.");
+
+// ---------------------------------------------------------------------------
+// 72. INPUT VALIDATION WITH REGEXP
+// ---------------------------------------------------------------------------
+
+function isValidEmail(value) {
+  return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value);
+}
+console.log("Email valid:", isValidEmail("learner@example.com"));
+
+// ---------------------------------------------------------------------------
+// 73. SORTING OBJECTS
+// ---------------------------------------------------------------------------
+
+const learnerScores = [
+  { name: "Sam", score: 72 },
+  { name: "Lee", score: 95 },
+  { name: "Jo", score: 84 },
+];
+const rankedLearners = [...learnerScores].sort((a, b) => b.score - a.score);
+console.log("Ranking:", rankedLearners.map((learner) => learner.name));
+
+// ---------------------------------------------------------------------------
+// 74. GROUPING DATA
+// ---------------------------------------------------------------------------
+
+function groupBy(items, keySelector) {
+  return items.reduce((groups, item) => {
+    const key = keySelector(item);
+    if (!groups.has(key)) groups.set(key, []);
+    groups.get(key).push(item);
+    return groups;
+  }, new Map());
+}
+const groupedTopics = groupBy(topics, (topic) => topic[0]);
+console.log("Grouped topic keys:", [...groupedTopics.keys()]);
+
+// ---------------------------------------------------------------------------
+// 75. PAGINATION
+// ---------------------------------------------------------------------------
+
+function paginate(items, page = 1, pageSize = 3) {
+  if (page < 1 || pageSize < 1) throw new RangeError("Invalid pagination.");
+  const start = (page - 1) * pageSize;
+  return {
+    items: items.slice(start, start + pageSize),
+    page,
+    pageSize,
+    totalPages: Math.ceil(items.length / pageSize),
+  };
+}
+console.log("Page 2:", paginate([1, 2, 3, 4, 5, 6, 7], 2, 3));
+
+// ---------------------------------------------------------------------------
+// 76. RANDOM VALUES AND SHUFFLING
+// ---------------------------------------------------------------------------
+
+function shuffle(items) {
+  const copy = [...items];
+  for (let index = copy.length - 1; index > 0; index -= 1) {
+    const randomIndex = Math.floor(Math.random() * (index + 1));
+    [copy[index], copy[randomIndex]] = [copy[randomIndex], copy[index]];
+  }
+  return copy;
+}
+console.log("Shuffled:", shuffle(["A", "B", "C", "D"]));
+
+// ---------------------------------------------------------------------------
+// 77. SECURE RANDOM ID
+// ---------------------------------------------------------------------------
+
+function createRandomId(length = 16) {
+  if (!Number.isInteger(length) || length < 1) {
+    throw new RangeError("length must be positive.");
+  }
+  const alphabet = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789";
+  const randomValues = new Uint32Array(length);
+  if (typeof crypto !== "undefined" && crypto.getRandomValues) {
+    crypto.getRandomValues(randomValues);
+  } else {
+    for (let index = 0; index < length; index += 1) {
+      randomValues[index] = Math.floor(Math.random() * 2 ** 32);
+    }
+  }
+  return Array.from(randomValues, (value) => alphabet[value % alphabet.length]).join("");
+}
+console.log("Random ID:", createRandomId(12));
+
+// ---------------------------------------------------------------------------
+// 78. TIME AND DATE DIFF
+// ---------------------------------------------------------------------------
+
+function daysBetween(start, end) {
+  const millisecondsPerDay = 24 * 60 * 60 * 1000;
+  return Math.round((end - start) / millisecondsPerDay);
+}
+const courseStart = new Date("2026-01-01T00:00:00Z");
+const courseEnd = new Date("2026-01-15T00:00:00Z");
+console.log("Course length:", daysBetween(courseStart, courseEnd), "days");
+
+// ---------------------------------------------------------------------------
+// 79. SMALL PERFORMANCE MEASURE
+// ---------------------------------------------------------------------------
+
+function measureDuration(callback) {
+  const started = performance.now();
+  const result = callback();
+  return { result, milliseconds: performance.now() - started };
+}
+const duration = measureDuration(() => fibonacci(30));
+console.log("Measured Fibonacci:", duration.milliseconds.toFixed(3), "ms");
+
+// ---------------------------------------------------------------------------
+// 80. FINAL MINI PROJECT: IN-MEMORY TASK MANAGER
+// ---------------------------------------------------------------------------
+
+class TaskManager {
+  #tasks = new Map();
+  #nextId = 1;
+  add(title) {
+    if (!title.trim()) throw new ValidationError("Title is required.", "title");
+    const task = { id: this.#nextId++, title: title.trim(), complete: false };
+    this.#tasks.set(task.id, task);
+    return task;
+  }
+  complete(id) {
+    const task = this.#tasks.get(id);
+    if (!task) throw new RangeError(`Unknown task id: ${id}`);
+    task.complete = true;
+    return task;
+  }
+  list(filter = "all") {
+    const tasks = [...this.#tasks.values()];
+    if (filter === "open") return tasks.filter((task) => !task.complete);
+    if (filter === "done") return tasks.filter((task) => task.complete);
+    return tasks;
+  }
+}
+
+const taskManager = new TaskManager();
+taskManager.add("Learn JavaScript");
+taskManager.add("Build a project");
+taskManager.complete(1);
+console.log("Final project tasks:", taskManager.list());
